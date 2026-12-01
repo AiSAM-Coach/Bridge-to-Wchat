@@ -1,0 +1,25 @@
+grokbot-wechat-bridge
+Copyright (c) 2026 AiSAM-Coach
+
+This project is licensed under the MIT License. See the LICENSE file.
+
+Protocol attribution
+--------------------
+
+The WeChat iLink Bot HTTP protocol implemented here is documented by
+Tencent/openclaw-weixin (MIT License):
+
+  https://github.com/Tencent/openclaw-weixin
+  docs/protocol.md
+
+Copyright (C) 2026 Tencent. All rights reserved.
+
+openclaw-weixin is licensed under the MIT License. The license text and
+copyright notice above are included here because this bridge follows that
+project's published wire format and client behavior (headers, QR login
+states, getupdates cursor, and sendmessage context_token).
+
+grokbot-wechat-bridge does not vendor the OpenClaw runtime or the
+openclaw-weixin package. It is an independent Node.js client. Channel
+version strings keep an openclaw-weixin 3.x.x prefix, with this bridge's
+own version in the suffix, as that protocol requires of another host.
