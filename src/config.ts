@@ -2,6 +2,8 @@ import { readFileSync } from "node:fs";
 
 import { DEFAULT_API_BASE_URL, DEFAULT_BOT_AGENT, DEFAULT_CHANNEL_VERSION } from "./ilink/headers.js";
 
+export const DEFAULT_WEBHOOK_SECRET_HEADER = "X-Webhook-Secret";
+
 export class ConfigError extends Error {
   constructor(message: string) {
     super(message);
@@ -53,7 +55,7 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env, options: LoadCo
   const routeTag = env.ILINK_ROUTE_TAG?.trim() || undefined;
   const webhookUrl = env.GROKBOT_WEBHOOK_URL?.trim() ?? "";
   const webhookSecret = env.GROKBOT_WEBHOOK_SECRET ?? "";
-  const webhookSecretHeader = env.GROKBOT_WEBHOOK_SECRET_HEADER?.trim() || "X-Webhook-Secret";
+  const webhookSecretHeader = env.GROKBOT_WEBHOOK_SECRET_HEADER?.trim() || DEFAULT_WEBHOOK_SECRET_HEADER;
   const bridgeHost = env.BRIDGE_HOST?.trim() || "127.0.0.1";
   const bridgePort = intEnv(env, "BRIDGE_PORT", 8787, 1, 65535);
   const bridgeToken = env.BRIDGE_TOKEN?.trim() ?? "";

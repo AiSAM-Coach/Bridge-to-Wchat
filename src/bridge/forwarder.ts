@@ -1,3 +1,5 @@
+import { DEFAULT_WEBHOOK_SECRET_HEADER } from "../config.js";
+
 export interface WechatDmEvent {
   event: "wechat.dm";
   messageId: string;
@@ -22,7 +24,7 @@ export class WebhookForwarder {
   }
 
   async forward(event: WechatDmEvent): Promise<void> {
-    const headerName = this.options.headerName?.trim() || "X-Webhook-Secret";
+    const headerName = this.options.headerName?.trim() || DEFAULT_WEBHOOK_SECRET_HEADER;
     const fetchImpl = this.options.fetchImpl ?? fetch;
     const response = await fetchImpl(this.options.url, {
       method: "POST",
