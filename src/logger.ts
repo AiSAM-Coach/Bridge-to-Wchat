@@ -5,6 +5,10 @@ export interface Logger {
   error(message: string): void;
 }
 
+export function errorMessage(err: unknown, fallback: string): string {
+  return err instanceof Error ? err.message : fallback;
+}
+
 export function redactSecrets(message: string): string {
   return message
     .replace(/Bearer\s+\S+/gi, "Bearer ***")

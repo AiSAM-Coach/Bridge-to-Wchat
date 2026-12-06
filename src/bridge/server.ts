@@ -1,7 +1,7 @@
 import { createServer, type IncomingMessage, type Server, type ServerResponse } from "node:http";
 
 import type { Logger } from "../logger.js";
-import { silentLogger } from "../logger.js";
+import { errorMessage, silentLogger } from "../logger.js";
 import { AccessGuard, readBearerToken, SlidingWindowRateLimiter, tokensMatch } from "../security/guard.js";
 import { prepareWechatText } from "../utils/format.js";
 
@@ -36,7 +36,7 @@ export function startBridgeServer(options: BridgeServerOptions): Promise<Server>
   const log = options.log ?? silentLogger;
   const server = createServer((req, res) => {
     void handleRequest(req, res, options, log).catch((err) => {
-      log.error(`request failed: ${err instanceof Error ? err.message : "error"}`);
+      log.error(`request failed: ${errorMessage(err, "error")}`);
       if (!res.headersSent) sendJson(res, 500, { error: "internal_error" });
       else res.end();
     });
@@ -160,7 +160,7 @@ async function handleRequest(
       sent += 1;
     }
   } catch (err) {
-    log.warn(`send failed after ${sent} chunk(s): ${err instanceof Error ? err.message : "error"}`);
+    log.warn(`send failed after ${sent} chunk(s): ${errorMessage(err, "error")}`);
     sendJson(res, 502, { error: "upstream_send_failed", sent });
     return;
   }
