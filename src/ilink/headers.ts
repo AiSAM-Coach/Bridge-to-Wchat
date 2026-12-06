@@ -1,10 +1,12 @@
 import { randomBytes } from "node:crypto";
+import { createRequire } from "node:module";
 
 import type { BaseInfo } from "./types.js";
 
 export const ILINK_APP_ID = "bot";
 export const DEFAULT_API_BASE_URL = "https://ilinkai.weixin.qq.com";
-export const BRIDGE_VERSION = "0.1.0";
+const { version } = createRequire(import.meta.url)("../../package.json") as { version: string };
+export const BRIDGE_VERSION = version;
 export const DEFAULT_CHANNEL_VERSION = `3.0.0/grokbot-wechat-bridge-${BRIDGE_VERSION}`;
 export const DEFAULT_BOT_AGENT = `GrokBotWechatBridge/${BRIDGE_VERSION}`;
 

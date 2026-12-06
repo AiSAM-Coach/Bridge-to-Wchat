@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import { ConfigError, loadConfig } from "../src/config.js";
+import { DEFAULT_BOT_AGENT, DEFAULT_CHANNEL_VERSION } from "../src/ilink/headers.js";
 
 function runtimeEnv(extra: NodeJS.ProcessEnv = {}): NodeJS.ProcessEnv {
   return {
@@ -15,8 +16,8 @@ describe("config", () => {
   it("loads runtime defaults and an empty allowlist", () => {
     const config = loadConfig(runtimeEnv(), { requireRuntime: true, envFile: false });
     expect(config.ilinkApiBaseUrl).toBe("https://ilinkai.weixin.qq.com");
-    expect(config.channelVersion).toBe("3.0.0/grokbot-wechat-bridge-0.1.0");
-    expect(config.botAgent).toBe("GrokBotWechatBridge/0.1.0");
+    expect(config.channelVersion).toBe(DEFAULT_CHANNEL_VERSION);
+    expect(config.botAgent).toBe(DEFAULT_BOT_AGENT);
     expect(config.webhookSecretHeader).toBe("X-Webhook-Secret");
     expect(config.bridgeHost).toBe("127.0.0.1");
     expect(config.bridgePort).toBe(8787);
