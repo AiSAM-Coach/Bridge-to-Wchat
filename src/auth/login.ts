@@ -1,7 +1,7 @@
 import type { IlinkClient } from "../ilink/client.js";
 import { redirectBaseUrl } from "../ilink/client.js";
 import type { Logger } from "../logger.js";
-import { silentLogger } from "../logger.js";
+import { errorMessage, silentLogger } from "../logger.js";
 import type { StateStore } from "../state.js";
 import { abortableSleep, isAbortError } from "../utils/sleep.js";
 
@@ -129,7 +129,7 @@ export async function runQrLogin(options: QrLoginOptions): Promise<QrLoginResult
         } catch (err) {
           return {
             status: "failed",
-            message: `Could not refresh the QR code. ${err instanceof Error ? err.message : ""}`.trim(),
+            message: `Could not refresh the QR code. ${errorMessage(err, "")}`.trim(),
           };
         }
         sawScan = false;

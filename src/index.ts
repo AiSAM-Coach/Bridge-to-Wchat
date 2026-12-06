@@ -3,7 +3,7 @@ import { MessageDeduper, runPollLoop } from "./bridge/poller.js";
 import { startBridgeServer } from "./bridge/server.js";
 import { loadConfig } from "./config.js";
 import { IlinkClient } from "./ilink/client.js";
-import { createLogger } from "./logger.js";
+import { createLogger, errorMessage } from "./logger.js";
 import { AccessGuard, SlidingWindowRateLimiter } from "./security/guard.js";
 import { ContextTokenStore, FileStateStore } from "./state.js";
 
@@ -69,7 +69,7 @@ async function main(): Promise<void> {
   try {
     await client.notifyStart();
   } catch (err) {
-    log.warn(`notifyStart failed: ${err instanceof Error ? err.message : "error"}`);
+    log.warn(`notifyStart failed: ${errorMessage(err, "error")}`);
   }
 
   try {
@@ -92,13 +92,12 @@ async function main(): Promise<void> {
     try {
       await client.notifyStop();
     } catch (err) {
-      log.warn(`notifyStop failed: ${err instanceof Error ? err.message : "error"}`);
+      log.warn(`notifyStop failed: ${errorMessage(err, "error")}`);
     }
   }
 }
 
 main().catch((err: unknown) => {
-  const message = err instanceof Error ? err.message : "fatal error";
-  console.error(message);
+  createLogger("bridge").error(errorMessage(err, "fatal error"));
   process.exit(1);
 });

@@ -1,18 +1,18 @@
 import { runQrLogin } from "./auth/login.js";
 import { loadConfig } from "./config.js";
 import { IlinkClient } from "./ilink/client.js";
-import { createLogger } from "./logger.js";
+import { createLogger, errorMessage } from "./logger.js";
 import { FileStateStore } from "./state.js";
 
 async function main(): Promise<void> {
+  const log = createLogger("login");
   const command = process.argv[2] ?? "login";
   if (command !== "login") {
-    console.error("Usage: npm run login");
+    log.error("Usage: npm run login");
     process.exitCode = 1;
     return;
   }
 
-  const log = createLogger("login");
   const config = loadConfig(process.env, { requireRuntime: false });
   const store = new FileStateStore(config.statePath);
   const existing = await store.load();
@@ -37,11 +37,11 @@ async function main(): Promise<void> {
     readLine: readStdinLine,
   });
 
-  console.error(result.message);
-  if (result.accountId) console.error(`account_id=${result.accountId}`);
-  if (result.ownerUserId) console.error(`owner_user_id=${result.ownerUserId}`);
-  if (result.baseUrl) console.error(`base_url=${result.baseUrl}`);
-  console.error(`state=${config.statePath}`);
+  log.info(result.message);
+  if (result.accountId) log.info(`account_id=${result.accountId}`);
+  if (result.ownerUserId) log.info(`owner_user_id=${result.ownerUserId}`);
+  if (result.baseUrl) log.info(`base_url=${result.baseUrl}`);
+  log.info(`state=${config.statePath}`);
   process.exitCode = result.status === "confirmed" || result.status === "already_bound" ? 0 : 1;
 }
 
@@ -63,6 +63,6 @@ function readStdinLine(prompt: string): Promise<string> {
 }
 
 main().catch((err: unknown) => {
-  console.error(err instanceof Error ? err.message : "login failed");
+  createLogger("login").error(errorMessage(err, "login failed"));
   process.exit(1);
 });

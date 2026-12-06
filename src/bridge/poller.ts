@@ -2,7 +2,7 @@ import type { IlinkClient } from "../ilink/client.js";
 import { SessionPausedError } from "../ilink/client.js";
 import type { WeixinMessage } from "../ilink/types.js";
 import type { Logger } from "../logger.js";
-import { silentLogger } from "../logger.js";
+import { errorMessage, silentLogger } from "../logger.js";
 import type { ContextTokenStore, StateStore } from "../state.js";
 import { ContextTokenStore as TokenStore } from "../state.js";
 import { AccessGuard, SlidingWindowRateLimiter } from "../security/guard.js";
@@ -140,7 +140,7 @@ export async function runPollLoop(options: PollLoopOptions): Promise<void> {
         await sleep(Math.max(backoff, rateWindow));
         continue;
       }
-      const reason = err instanceof Error ? err.message : "unknown error";
+      const reason = errorMessage(err, "unknown error");
       log.warn(`getUpdates failed: ${reason}`);
       await sleep(backoff);
       backoff = Math.min(backoff * 2, maxBackoff);
