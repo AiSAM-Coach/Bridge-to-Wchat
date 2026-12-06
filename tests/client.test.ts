@@ -1,9 +1,10 @@
 import { describe, expect, it, vi } from "vitest";
 
 import { IlinkClient, SessionPausedError } from "../src/ilink/client.js";
+import { DEFAULT_BOT_AGENT, DEFAULT_CHANNEL_VERSION } from "../src/ilink/headers.js";
 import { parseIlinkJson } from "../src/ilink/json.js";
 
-const CHANNEL = "3.0.0/grokbot-wechat-bridge-0.1.0";
+const CHANNEL = DEFAULT_CHANNEL_VERSION;
 const UIN = Buffer.from([0x00, 0x00, 0x01, 0x00]);
 
 function json(body: unknown, status = 200): Response {
@@ -25,7 +26,7 @@ function client(fetchImpl: typeof fetch, extra?: { token?: string; routeTag?: st
   return new IlinkClient({
     baseUrl: "https://ilink.test",
     channelVersion: CHANNEL,
-    botAgent: "GrokBotWechatBridge/0.1.0",
+    botAgent: DEFAULT_BOT_AGENT,
     fetchImpl,
     randomBytes: () => UIN,
     ...(extra?.token ? { token: extra.token } : {}),
@@ -101,7 +102,7 @@ describe("iLink client", () => {
       expect(body.get_updates_buf).toBe("cursor-1");
       expect(body.base_info).toEqual({
         channel_version: CHANNEL,
-        bot_agent: "GrokBotWechatBridge/0.1.0",
+        bot_agent: DEFAULT_BOT_AGENT,
       });
       expect(headerMap(init).Authorization).toBe("Bearer secret-token");
       const raw = `{"ret":0,"msgs":[{"message_id":${bigId},"from_user_id":"user-1","message_type":1,"message_state":2,"context_token":"ctx","item_list":[{"type":1,"text_item":{"text":"hi"}}]}],"get_updates_buf":"cursor-2"}`;

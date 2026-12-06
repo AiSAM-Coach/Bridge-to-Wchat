@@ -5,6 +5,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { runQrLogin } from "../src/auth/login.js";
 import { IlinkClient } from "../src/ilink/client.js";
+import { DEFAULT_CHANNEL_VERSION } from "../src/ilink/headers.js";
 import { silentLogger } from "../src/logger.js";
 import { FileStateStore } from "../src/state.js";
 
@@ -53,7 +54,7 @@ describe("QR login", () => {
     const displayed: string[] = [];
     const client = new IlinkClient({
       baseUrl: "https://ilink.test",
-      channelVersion: "3.0.0/grokbot-wechat-bridge-0.1.0",
+      channelVersion: DEFAULT_CHANNEL_VERSION,
       fetchImpl: fetchImpl as typeof fetch,
       randomBytes: () => Buffer.from([0, 0, 0, 1]),
     });

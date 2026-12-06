@@ -3,6 +3,8 @@ import { describe, expect, it } from "vitest";
 import {
   buildBaseInfo,
   buildIlinkHeaders,
+  DEFAULT_BOT_AGENT,
+  DEFAULT_CHANNEL_VERSION,
   cradleHostname,
   encodeClientVersion,
   randomWechatUin,
@@ -12,7 +14,7 @@ import {
 describe("iLink headers", () => {
   it("encodes 0x00MMNNPP as a decimal string and ignores the suffix", () => {
     expect(encodeClientVersion("1.0.11")).toBe("65547");
-    expect(encodeClientVersion("3.0.0/grokbot-wechat-bridge-0.1.0")).toBe("196608");
+    expect(encodeClientVersion(DEFAULT_CHANNEL_VERSION)).toBe("196608");
     expect(encodeClientVersion("v3.0.1-rc.1")).toBe(String((3 << 16) | (0 << 8) | 1));
     expect(encodeClientVersion("unknown")).toBe("0");
   });
@@ -29,7 +31,7 @@ describe("iLink headers", () => {
   it("sets AuthorizationType, app id, and client version on JSON posts", () => {
     const headers = buildIlinkHeaders({
       kind: "post",
-      channelVersion: "3.0.0/grokbot-wechat-bridge-0.1.0",
+      channelVersion: DEFAULT_CHANNEL_VERSION,
       token: "bot-token",
       routeTag: "10086",
       uinBytes: Buffer.from([0, 0, 0, 7]),
@@ -60,11 +62,11 @@ describe("iLink headers", () => {
   });
 
   it("builds base_info and falls back when bot_agent is not a product token", () => {
-    expect(buildBaseInfo("3.0.0/grokbot-wechat-bridge-0.1.0", "GrokBotWechatBridge/0.1.0")).toEqual({
-      channel_version: "3.0.0/grokbot-wechat-bridge-0.1.0",
-      bot_agent: "GrokBotWechatBridge/0.1.0",
+    expect(buildBaseInfo(DEFAULT_CHANNEL_VERSION, DEFAULT_BOT_AGENT)).toEqual({
+      channel_version: DEFAULT_CHANNEL_VERSION,
+      bot_agent: DEFAULT_BOT_AGENT,
     });
-    expect(sanitizeBotAgent("not a token")).toBe("GrokBotWechatBridge/0.1.0");
+    expect(sanitizeBotAgent("not a token")).toBe(DEFAULT_BOT_AGENT);
     expect(sanitizeBotAgent("DemoBot/1.2 (lab)")).toBe("DemoBot/1.2 (lab)");
   });
 });
